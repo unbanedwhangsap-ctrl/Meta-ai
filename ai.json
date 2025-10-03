@@ -1,0 +1,46 @@
+// ============================
+// 🤖 Simple AI Website Server
+// ============================
+
+import express from "express";
+import cors from "cors";
+import OpenAI from "openai";
+
+const app = express();
+const port = 3000;
+
+// 🔑 Ganti ini dengan API Key kamu (contoh: sk-xxxxxxxxxxxx)
+const API_KEY = "ISI_API_KEY_KAMU_DI_SINI";
+
+// Inisialisasi OpenAI Client
+const client = new OpenAI({
+  apiKey: API_KEY
+});
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// 🧠 Endpoint AI
+app.post("/chat", async (req, res) => {
+  try {
+    const { prompt } = req.body;
+    if (!prompt) return res.status(400).json({ error: "Prompt tidak boleh kosong" });
+
+    const response = await client.chat.completions.create({
+      model: "gpt-4",
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    const answer = response.choices[0].message.content;
+    res.json({ reply: answer });
+  } catch (err) {
+    console.error("❌ Error AI:", err);
+    res.status(500).json({ error: "Terjadi kesalahan pada AI." });
+  }
+});
+
+// 🚀 Jalankan server
+app.listen(port, () => {
+  console.log(`✅ Server AI berjalan di http://localhost:${port}`);
+});
